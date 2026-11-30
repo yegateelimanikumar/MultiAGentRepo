@@ -1,0 +1,15 @@
+# Technical Remediation Platform - runtime dependencies
+fastapi>=0.165.0
+uvicorn[standard]>=0.55.0
+pydantic>=2.14.4
+pydantic-settings>=2.16.3
+langgraph>=1.2.24
+langgraph-checkpoint>=4.3.2
+langgraph-checkpoint-sqlite>=3.1.3
+httpx>=0.29.0
+aio-pika>=10.2.3          # RabbitMQ broker (TRP_BROKER=rabbitmq)
+
+# Optional: Azure Service Bus broker (TRP_BROKER=servicebus) -> pip install -r requirements-azure.txt
+
+# Dev / test
+pytest>=9.2.0

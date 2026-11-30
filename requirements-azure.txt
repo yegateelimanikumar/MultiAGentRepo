@@ -1,0 +1,2 @@
+-r requirements.txt
+azure-servicebus>=7.14.0

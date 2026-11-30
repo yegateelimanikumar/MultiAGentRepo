@@ -1,0 +1,29 @@
+# Override: use the Llama model served by Ollama on YOUR machine (not in a container).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.ollama-host.yml up -d --build
+#
+# Containers reach the host through host.docker.internal (works on Docker Desktop;
+# the extra_hosts entry makes it work on Linux too). On Linux, Ollama must listen
+# on all interfaces: set OLLAMA_HOST=0.0.0.0 before `ollama serve`.
+x-ollama-env: &ollama-env
+  TRP_LLM_PROVIDER: ollama
+  TRP_OLLAMA_BASE_URL: ${TRP_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+  TRP_OLLAMA_MODEL: ${TRP_OLLAMA_MODEL:-llama3.2}
+  TRP_OLLAMA_NUM_CTX: ${TRP_OLLAMA_NUM_CTX:-8192}
+  TRP_LLM_TIMEOUT_SECONDS: ${TRP_LLM_TIMEOUT_SECONDS:-300}
+
+services:
+  api:
+    environment:
+      <<: *ollama-env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  worker:
+    environment:
+      <<: *ollama-env
+      # One local GPU/CPU serves every request: keep concurrency low so jobs
+      # queue in RabbitMQ instead of piling up inside Ollama.
+      TRP_WORKER_CONCURRENCY: ${TRP_WORKER_CONCURRENCY:-1}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

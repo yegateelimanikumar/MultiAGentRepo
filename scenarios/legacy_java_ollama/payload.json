@@ -1,0 +1,74 @@
+{
+  "application": {
+    "applicationId": "APP-2077",
+    "name": "Policy Administration System",
+    "technologies": [
+      { "name": "java", "version": "8", "component": "core policy engine" },
+      { "name": "spring-boot", "version": "2.7", "component": "REST services" },
+      { "name": "angular", "version": "12", "component": "agent portal UI" },
+      { "name": "mysql", "version": "5.7", "component": "policy database" }
+    ],
+    "attributes": {
+      "hosting": "Four on-premises Red Hat VMs running Apache Tomcat 9 behind an F5 load balancer; no containers",
+      "deployment": "Manual WAR deployment by the operations team during a monthly change window",
+      "patching": "OS patches applied quarterly; application dependencies are not scanned and were last updated in 2021",
+      "vulnerability_scanning": "Annual third-party penetration test only; no SAST or dependency scanning in the pipeline",
+      "configuration": "Environment settings stored in properties files on each server; database credentials in plain text files",
+      "state_management": "HTTP sessions stored in Tomcat memory with sticky sessions on the load balancer",
+      "integrations": "Nightly batch file transfer over SFTP to the billing mainframe; SOAP calls to the rating engine",
+      "business_criticality": "high - all policy issuance and renewals"
+    },
+    "documents": [
+      "The policy engine is compiled for Java 8 and runs on Oracle JDK 8 without a commercial support contract.",
+      "Spring Boot 2.7 reached end of open-source support; the team has no budget approved for the Spring Boot 3 migration.",
+      "The agent portal is built with Angular 12 and several npm packages flagged as deprecated.",
+      "MySQL 5.7 is used for policy storage; an upgrade to MySQL 8 was postponed twice.",
+      "The application relies on local disk for generated policy PDFs, which prevents horizontal scaling without shared storage."
+    ]
+  },
+  "attributes": [
+    {
+      "attributeId": "TECH-CURRENCY",
+      "name": "Technology Currency",
+      "category": "technology",
+      "description": "How current the frameworks, runtimes and databases are relative to vendor support lifecycles.",
+      "rubric": [
+        { "score": 0, "label": "Critical", "description": "Most core frameworks or runtimes are end of life and receive no security patches; no upgrade plan exists." },
+        { "score": 3, "label": "Poor", "description": "One or more core frameworks or runtimes are end of life; others are approaching end of support." },
+        { "score": 5, "label": "Fair", "description": "Core components are supported but several versions behind; at least one component is within 6 months of end of support." },
+        { "score": 8, "label": "Good", "description": "All core frameworks and runtimes are on supported versions; minor version lag only." },
+        { "score": 10, "label": "Excellent", "description": "All components are on the latest supported LTS versions with automated upgrade processes." }
+      ]
+    },
+    {
+      "attributeId": "SEC-PATCHING",
+      "name": "Security Patching and Vulnerability Management",
+      "category": "security",
+      "description": "How quickly vulnerabilities in the platform and dependencies are detected and remediated.",
+      "requiresTechResearch": true,
+      "rubric": [
+        { "score": 0, "label": "Critical", "description": "No vulnerability scanning; dependencies and runtimes are unpatched or end of life." },
+        { "score": 3, "label": "Poor", "description": "Infrequent manual patching; no dependency scanning; secrets stored insecurely." },
+        { "score": 5, "label": "Fair", "description": "Regular OS patching and periodic scans, but dependency vulnerabilities are fixed ad hoc." },
+        { "score": 8, "label": "Good", "description": "Automated dependency and container scanning in CI with SLAs for critical fixes; secrets in a vault." },
+        { "score": 10, "label": "Excellent", "description": "Continuous scanning, automated patch pull requests, and critical vulnerabilities fixed within days." }
+      ]
+    },
+    {
+      "attributeId": "CLOUD-READINESS",
+      "name": "Cloud Readiness",
+      "category": "architecture",
+      "description": "How easily the application can be rehosted or replatformed to a cloud container platform.",
+      "requiresTechResearch": false,
+      "rubric": [
+        { "score": 0, "label": "Not ready", "description": "Tightly coupled to specific servers; manual deployment; state and files on local disk." },
+        { "score": 3, "label": "Low", "description": "Runs on VMs with manual deployment; in-memory sessions or local file storage block horizontal scaling." },
+        { "score": 5, "label": "Moderate", "description": "Automated deployment exists; externalised configuration; some stateful components remain." },
+        { "score": 8, "label": "High", "description": "Containerised, stateless services with externalised config and managed backing services." },
+        { "score": 10, "label": "Cloud native", "description": "Twelve-factor services on a managed platform with autoscaling and infrastructure as code." }
+      ]
+    }
+  ],
+  "callbackUrl": null,
+  "correlationId": "scenario-legacy-java-ollama"
+}

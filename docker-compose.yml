@@ -1,0 +1,72 @@
+# docker compose up --build                       -> API + 1 worker + RabbitMQ
+# docker compose up --build --scale worker=4      -> 4 workers competing on the queue
+# docker compose --profile ollama up --build      -> also run a local Ollama LLM
+x-trp-env: &trp-env
+  TRP_BROKER: rabbitmq
+  TRP_RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+  TRP_DATABASE_PATH: /app/data/assessments.db
+  TRP_CHECKPOINT_PATH: /app/data/checkpoints.db
+  TRP_LLM_PROVIDER: ${TRP_LLM_PROVIDER:-heuristic}
+  TRP_GEMINI_API_KEY: ${TRP_GEMINI_API_KEY:-}
+  TRP_GEMINI_MODEL: ${TRP_GEMINI_MODEL:-gemini-2.5-flash}
+  TRP_OLLAMA_BASE_URL: ${TRP_OLLAMA_BASE_URL:-http://ollama:11434}
+  TRP_OLLAMA_MODEL: ${TRP_OLLAMA_MODEL:-llama3.1}
+  TRP_CONFIDENCE_THRESHOLD: ${TRP_CONFIDENCE_THRESHOLD:-0.70}
+  TRP_TECH_RESEARCH_OFFLINE: ${TRP_TECH_RESEARCH_OFFLINE:-false}
+  TRP_API_KEY: ${TRP_API_KEY:-}
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"   # management UI (guest/guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    image: trp-service:latest
+    environment:
+      <<: *trp-env
+      TRP_EMBEDDED_WORKER: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - trp-data:/app/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  worker:
+    build: .
+    image: trp-service:latest
+    command: ["python", "-m", "app.worker"]
+    healthcheck:
+      disable: true   # the image healthcheck probes HTTP :8000, which workers don't serve
+    environment:
+      <<: *trp-env
+      TRP_WORKER_CONCURRENCY: ${TRP_WORKER_CONCURRENCY:-4}
+    volumes:
+      - trp-data:/app/data
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  trp-data:
+  ollama-models:

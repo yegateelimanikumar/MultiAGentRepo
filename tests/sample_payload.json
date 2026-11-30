@@ -1,0 +1,40 @@
+{
+  "application": {
+    "applicationId": "APP-1042",
+    "name": "Claims Processing Portal",
+    "technologies": [
+      { "name": "dotnet", "version": "6.0", "component": "backend API" },
+      { "name": "nodejs", "version": "16", "component": "frontend build / BFF" },
+      { "name": "postgresql", "version": "15", "component": "primary database" }
+    ],
+    "attributes": {
+      "hosting": "Azure App Service (Windows plan) in a single region, PostgreSQL on Azure Database for PostgreSQL Flexible Server",
+      "ci_cd": "Azure DevOps pipelines build and deploy on merge to main; no automated dependency upgrades",
+      "monitoring": "Application Insights for the API; no alerting on the database",
+      "last_major_upgrade": "2022 - migrated from .NET Core 3.1 to .NET 6",
+      "business_criticality": "high"
+    },
+    "documents": [
+      "The backend targets net6.0 and uses Entity Framework Core 6.",
+      "The React frontend is built with Node.js 16 on the build agents; the team has not scheduled an upgrade.",
+      "PostgreSQL 15 was provisioned in 2023 and receives minor version patches automatically."
+    ]
+  },
+  "attributes": [
+    {
+      "attributeId": "TECH-CURRENCY",
+      "name": "Technology Currency",
+      "category": "technology",
+      "description": "How current the application's frameworks, runtimes and databases are relative to vendor support lifecycles.",
+      "rubric": [
+        { "score": 0, "label": "Critical", "description": "Most core frameworks or runtimes are end of life and receive no security patches; no upgrade plan exists." },
+        { "score": 3, "label": "Poor", "description": "One or more core frameworks or runtimes are end of life; others are approaching end of support." },
+        { "score": 5, "label": "Fair", "description": "Core components are supported but several versions behind; at least one component is end of life or within 6 months of end of support." },
+        { "score": 8, "label": "Good", "description": "All core frameworks and runtimes are on supported versions; minor version lag only." },
+        { "score": 10, "label": "Excellent", "description": "All frameworks, runtimes and databases are on the latest supported (LTS) versions with automated upgrade processes." }
+      ]
+    }
+  ],
+  "callbackUrl": null,
+  "correlationId": "test-correlation-001"
+}
